@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9ecf9">
+<meta name="color-scheme" content="light">
+<title>Pencarian Nomor Peserta Siswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1:#eaf5fd;
+    --sky-2:#d3e9f8;
+    --sky-3:#b9dbf2;
+    --navy:#12304d;
+    --navy-soft:#4a6682;
+    --gold:#c79a1f;
+    --gold-light:#f3d97a;
+    --gold-deep:#9a7410;
+    --glass:rgba(255,255,255,.72);
+    --line:rgba(199,154,31,.35);
+    --err:#b3261e;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+    --sans:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans);
+    color:var(--navy);
+    line-height:1.5;
+    min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(700px 500px at 100% 20%, rgba(243,217,122,.22) 0%, rgba(243,217,122,0) 60%),
+      linear-gradient(170deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%);
+    background-attachment:fixed;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow-x:hidden;
+  }
+  #particles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:28px 16px 48px}
+
+  header{text-align:center;padding:18px 0 22px}
+  .ornament{
+    display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 14px;width:200px;
+  }
+  .ornament::before,.ornament::after{
+    content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold));
+  }
+  .ornament::after{transform:scaleX(-1)}
+  .ornament i{
+    width:9px;height:9px;transform:rotate(45deg);
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    box-shadow:0 0 10px rgba(243,217,122,.9);
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(2rem,8vw,2.7rem);
+    font-weight:700;
+    line-height:1.05;
+    margin:0 0 8px;
+    letter-spacing:.01em;
+    color:var(--navy);
+  }
+  header p{margin:0;color:var(--navy-soft);font-size:.98rem}
+
+  .search{position:sticky;top:0;z-index:5;padding:10px 0 12px;
+    margin:0 -4px;padding-left:4px;padding-right:4px;
+  }
+  .field{
+    display:flex;align-items:center;gap:10px;
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1.5px solid var(--line);
+    border-radius:999px;
+    padding:0 8px 0 18px;
+    box-shadow:0 8px 24px -10px rgba(18,48,77,.28);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .field:focus-within{
+    border-color:var(--gold);
+    box-shadow:0 8px 28px -8px rgba(199,154,31,.45), 0 0 0 4px rgba(243,217,122,.28);
+  }
+  .field svg{flex:none;width:20px;height:20px;color:var(--gold-deep)}
+  input[type=search]{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--navy);
+    font:inherit;font-size:1.05rem;padding:16px 0;
+    -webkit-appearance:none;appearance:none;
+  }
+  input[type=search]::placeholder{color:#7f97ad}
+  input[type=search]::-webkit-search-cancel-button{display:none}
+  .clear{
+    display:none;border:0;background:transparent;color:var(--navy-soft);
+    width:40px;height:40px;border-radius:50%;font-size:1.5rem;line-height:1;cursor:pointer;
+  }
+  .clear.show{display:block}
+  .clear:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+  .status{color:var(--navy-soft);font-size:.9rem;text-align:center;margin:8px 0 14px;min-height:1.4em}
+  .status.error{color:var(--err)}
+
+  .list{display:grid;gap:14px}
+  .card{
+    position:relative;
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:18px;
+    padding:18px 18px 16px;
+    box-shadow:0 10px 28px -14px rgba(18,48,77,.35), inset 0 0 0 1px rgba(199,154,31,.22);
+    animation:rise .35s ease both;
+  }
+  .card::before{
+    content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 3px 3px;
+    background:linear-gradient(90deg,transparent,var(--gold-light),var(--gold),var(--gold-light),transparent);
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .nama{
+    font-family:var(--serif);
+    font-size:1.45rem;font-weight:700;line-height:1.15;
+    margin:2px 0 12px;word-break:break-word;
+  }
+  .nis{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(234,245,253,.9));
+    border:1px solid var(--line);
+    border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:12px;
+  }
+  .nis small{display:block;color:var(--navy-soft);font-size:.74rem;margin-bottom:1px}
+  .nis strong{
+    font-size:1.4rem;font-weight:700;letter-spacing:.04em;color:var(--navy);
+    font-variant-numeric:tabular-nums;word-break:break-all;
+  }
+  .copy{
+    flex:none;border:0;cursor:pointer;
+    font:inherit;font-size:.85rem;font-weight:700;color:#4a3504;
+    padding:10px 16px;border-radius:999px;
+    background:linear-gradient(135deg,var(--gold-light),var(--gold));
+    box-shadow:0 4px 12px -4px rgba(154,116,16,.6);
+    transition:transform .12s;
+  }
+  .copy:active{transform:scale(.95)}
+  .copy:focus-visible{outline:3px solid rgba(18,48,77,.35);outline-offset:2px}
+
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:.95rem}
+  dt{color:var(--navy-soft)}
+  dd{margin:0;font-weight:600;word-break:break-word}
+
+  .empty{
+    text-align:center;color:var(--navy-soft);
+    padding:32px 14px;border:1.5px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.45);
+  }
+
+  .spinner{
+    display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:8px;
+    border:2px solid rgba(199,154,31,.3);border-top-color:var(--gold);border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  footer{margin-top:34px;text-align:center;color:var(--navy-soft);font-size:.8rem}
+
+  @media (prefers-reduced-motion:reduce){
+    .card{animation:none}
+    .spinner{animation-duration:2s}
+  }
+</style>
+</head>
+<body>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="ornament" aria-hidden="true"><i></i></div>
+    <h1>Pencarian Nomor Peserta</h1>
+    <p>Ketik nama siswa untuk menemukan nomor peserta dan ruang ujian.</p>
+  </header>
+
+  <div class="search">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Contoh: Budi Santoso" autocomplete="off" autocapitalize="words" enterkeyhint="search" aria-label="Cari nama atau nomor peserta">
+      <button id="clear" class="clear" type="button" aria-label="Hapus pencarian">&times;</button>
+    </div>
+  </div>
+
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div id="list" class="list"></div>
+
+  <footer>Data diambil langsung dari Google Sheets</footer>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycby_X2b8pdy2bsk2P5Q2GDND_Ywf3W9QTPf7UQsvayyT35P3xRjufw_j5YipBv05cQf7Fw/exec";
+
+const MIN_CHAR = 3;
+const DELAY = 400;
+
+const $q = document.getElementById('q');
+const $clear = document.getElementById('clear');
+const $status = document.getElementById('status');
+const $list = document.getElementById('list');
+
+let timer = null, reqId = 0;
+const memo = {};
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function setStatus(html, isError){
+  $status.className = 'status' + (isError ? ' error' : '');
+  $status.innerHTML = html;
+}
+
+function render(rows){
+  if (!rows.length){
+    $list.innerHTML = '<div class="empty">Data tidak ditemukan.<br>Periksa ejaan atau coba nama lain.</div>';
+    return;
+  }
+  $list.innerHTML = rows.map((r,i) => `
+    <article class="card" style="animation-delay:${Math.min(i,8)*40}ms">
+      <h2 class="nama">${esc(r.nama)}</h2>
+      <div class="nis">
+        <div><small>Nomor Peserta</small><strong>${esc(r.no_peserta)}</strong></div>
+        <button class="copy" type="button" data-copy="${esc(r.no_peserta)}">Salin</button>
+      </div>
+      <dl>
+        <dt>Kelas</dt><dd>${esc(r.kelas)}</dd>
+        <dt>Sekolah</dt><dd>${esc(r.sekolah)}</dd>
+        <dt>Ruang</dt><dd>${esc(r.ruang)}</dd>
+      </dl>
+    </article>`).join('');
+}
+
+function jsonp(url){
+  return new Promise((resolve, reject) => {
+    const name = 'cb_' + Date.now() + '_' + Math.floor(Math.random()*1e6);
+    const s = document.createElement('script');
+    const done = () => { delete window[name]; s.remove(); clearTimeout(t); };
+    const t = setTimeout(() => { done(); reject(new Error('Waktu habis')); }, 20000);
+    window[name] = data => { done(); resolve(data); };
+    s.onerror = () => { done(); reject(new Error('Tidak dapat terhubung ke server')); };
+    s.src = url + '&callback=' + name;
+    document.head.appendChild(s);
+  });
+}
+
+async function cari(q){
+  const id = ++reqId;
+  const key = q.toLowerCase();
+
+  if (memo[key]){
+    setStatus(memo[key].length + ' hasil ditemukan');
+    render(memo[key]);
+    return;
+  }
+  setStatus('<span class="spinner"></span>Mencari...');
+  try{
+    const json = await jsonp(API_URL + '?q=' + encodeURIComponent(q));
+    if (id !== reqId) return;
+    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan');
+    memo[key] = json.data;
+    setStatus(json.total + ' hasil ditemukan' + (json.total >= 30 ? ' (30 teratas, perjelas pencarian)' : ''));
+    render(json.data);
+  }catch(err){
+    if (id !== reqId) return;
+    $list.innerHTML = '';
+    setStatus('Gagal memuat data: ' + esc(err.message) + '. Periksa koneksi lalu coba lagi.', true);
+  }
+}
+
+function onInput(){
+  const v = $q.value.trim();
+  $clear.classList.toggle('show', $q.value.length > 0);
+  clearTimeout(timer);
+  if (v.length < MIN_CHAR){
+    reqId++;
+    $list.innerHTML = '';
+    setStatus(v.length ? 'Ketik minimal ' + MIN_CHAR + ' huruf.' : '');
+    return;
+  }
+  timer = setTimeout(() => cari(v), DELAY);
+}
+
+$q.addEventListener('input', onInput);
+$q.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){
+    e.preventDefault(); clearTimeout(timer);
+    const v = $q.value.trim();
+    if (v.length >= MIN_CHAR){ cari(v); $q.blur(); }
+  }
+});
+$clear.addEventListener('click', () => { $q.value=''; onInput(); $q.focus(); });
+
+$list.addEventListener('click', async e => {
+  const btn = e.target.closest('.copy');
+  if (!btn) return;
+  const text = btn.dataset.copy;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(_){
+    const t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); }catch(__){}
+    t.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = 'Tersalin';
+  setTimeout(() => btn.textContent = old, 1400);
+});
+
+/* ===== Partikel emas ===== */
+(function(){
+  const cv = document.getElementById('particles');
+  const ctx = cv.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, dpr, parts = [], raf;
+
+  function size(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.round(Math.min(70, Math.max(26, W * H / 16000)));
+    parts = Array.from({length:n}, make);
+  }
+  function make(){
+    const big = Math.random() < .18;
+    return {
+      x: Math.random()*W,
+      y: Math.random()*H,
+      r: big ? 2.2 + Math.random()*2 : .8 + Math.random()*1.4,
+      vy: -(.08 + Math.random()*.25),
+      vx: (Math.random()-.5)*.15,
+      ph: Math.random()*Math.PI*2,
+      sp: .6 + Math.random()*1.4,
+      big
+    };
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    for (const p of parts){
+      if (!reduce){
+        p.x += p.vx + Math.sin(t/2200 + p.ph)*.12;
+        p.y += p.vy;
+        if (p.y < -10){ p.y = H + 10; p.x = Math.random()*W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+      }
+      const a = .35 + .65 * (.5 + .5*Math.sin(t/1000*p.sp + p.ph));
+      const glow = p.r * (p.big ? 6 : 4);
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,glow);
+      g.addColorStop(0, 'rgba(255,236,160,' + (.95*a) + ')');
+      g.addColorStop(.35,'rgba(232,185,50,' + (.45*a) + ')');
+      g.addColorStop(1, 'rgba(232,185,50,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x,p.y,glow,0,Math.PI*2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,248,215,' + a + ')';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r*.7,0,Math.PI*2); ctx.fill();
+
+      if (p.big){ // kilau bintang kecil
+        ctx.strokeStyle = 'rgba(214,165,30,' + (.5*a) + ')';
+        ctx.lineWidth = .8;
+        const L = p.r*3.2;
+        ctx.beginPath();
+        ctx.moveTo(p.x-L,p.y); ctx.lineTo(p.x+L,p.y);
+        ctx.moveTo(p.x,p.y-L); ctx.lineTo(p.x,p.y+L);
+        ctx.stroke();
+      }
+    }
+  }
+  function loop(t){ draw(t); raf = requestAnimationFrame(loop); }
+
+  size();
+  window.addEventListener('resize', size);
+  if (reduce) draw(0);
+  else {
+    raf = requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(raf);
+      else raf = requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>
